@@ -14,9 +14,9 @@ export async function PUT(req: NextRequest, { params }: {
     const amount = Number(b.amount);
     const date = new Date(b.date);
     await connectDB();
-    if (!Number.isFinite(amount) || amount <= 0 || !['income', 'expense'].includes(b.type) || !b.category?.trim() || Number.isNaN(date.getTime()) || !await Person.findOne({ _id: b.personId, userId: uid }))
+    if (!Number.isFinite(amount) || amount <= 0 || !['income', 'expense'].includes(b.type) || !['bank', 'cash'].includes(b.account || 'bank') || !b.category?.trim() || Number.isNaN(date.getTime()) || !await Person.findOne({ _id: b.personId, userId: uid }))
         return NextResponse.json({ error: 'વિગતો તપાસો.' }, { status: 400 });
-    const transaction = await Transaction.findOneAndUpdate({ _id: params.id, userId: uid }, { personId: b.personId, type: b.type, amount, category: b.category.trim(), note: String(b.note || '').trim(), date }, { new: true, runValidators: true });
+    const transaction = await Transaction.findOneAndUpdate({ _id: params.id, userId: uid }, { personId: b.personId, type: b.type, account: b.account || 'bank', amount, category: b.category.trim(), note: String(b.note || '').trim(), date }, { new: true, runValidators: true });
     if (!transaction)
         return NextResponse.json({ error: 'એન્ટ્રી મળી નથી.' }, { status: 404 });
     return NextResponse.json({ transaction });

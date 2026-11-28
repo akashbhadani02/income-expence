@@ -11,13 +11,13 @@ export async function POST(req: NextRequest) { const uid = await getUserId(); if
     const body = await req.json();
     const amount = Number(body.amount);
     const date = new Date(body.date);
-    if (!body.personId || !['income', 'expense'].includes(body.type) || !Number.isFinite(amount) || amount <= 0 || !body.category?.trim() || Number.isNaN(date.getTime()))
+    if (!body.personId || !['income', 'expense'].includes(body.type) || !['bank', 'cash'].includes(body.account || 'bank') || !Number.isFinite(amount) || amount <= 0 || !body.category?.trim() || Number.isNaN(date.getTime()))
         return NextResponse.json({ error: 'બધી જરૂરી વિગતો યોગ્ય રીતે ભરો.' }, { status: 400 });
     await connectDB();
     const person = await Person.findOne({ _id: body.personId, userId: uid });
     if (!person)
         return NextResponse.json({ error: 'વ્યક્તિ મળી નથી.' }, { status: 400 });
-    const transaction = await Transaction.create({ userId: uid, personId: person._id, type: body.type, amount, category: body.category.trim(), note: String(body.note || '').trim(), date });
+    const transaction = await Transaction.create({ userId: uid, personId: person._id, type: body.type, account: body.account || 'bank', amount, category: body.category.trim(), note: String(body.note || '').trim(), date });
     return NextResponse.json({ transaction }, { status: 201 });
 }
 catch {
